@@ -1,0 +1,6 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "4.27",
+    "Description": "Editor project for cooking Better Shield Link assets.",
+    "Modules": [{ "Name": "FSD", "Type": "Runtime", "LoadingPhase": "Default" }]
+}
