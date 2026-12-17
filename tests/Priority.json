@@ -1,0 +1,15 @@
+{
+  "mission": "Sandbox",
+  "players": 3,
+  "god": true,
+  "install": {
+    "Guest": {
+      "character": "Gunner",
+      "save": "D:/DRGModBuild/DRGTestKit/deps/Shield.sav",
+      "paks": [
+        "../dist/BetterShieldLink_P.pak"
+      ]
+    }
+  },
+  "script": "Priority.js"
+}

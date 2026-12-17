@@ -42,29 +42,25 @@ if (Get-ChildItem -LiteralPath "$cooked/Content" -Filter 'ShaderArchive-FSD-*.us
 }
 # Package only owned assets so the Pak cannot shadow the game's shared AssetRegistry.bin.
 $lines = $files | ForEach-Object { '"{0}" "../../../FSD/Content/BetterShieldLink/{1}"' -f $_.FullName,$_.Name }
-& "$PSScriptRoot/Build-Component.ps1" -OutDir $run
-foreach($ext in 'uasset','uexp'){
-    $lines += '"{0}/BP_ShieldLinkComponent.{1}" "../../../FSD/Content/GameElements/KPI/Perks/BP_ShieldLinkComponent.{1}"' -f $run,$ext
-}
 $lines | Set-Content -LiteralPath $response -Encoding utf8NoBOM
 $pak = Join-Path $run 'BetterShieldLink_P.pak'
 Invoke-Stage $unrealPak 'pack' @($pak,"-Create=$response",'-abslog=NUL')
 Invoke-Stage $unrealPak 'verify' @($pak,'-Verify','-abslog=NUL')
 Invoke-Stage $unrealPak 'list' @($pak,'-List','-abslog=NUL')
-if (!(Select-String -LiteralPath "$run/verify.log" -SimpleMatch 'healthy, 4 files checked' -Quiet)) {
-    throw 'Expected exactly two cooked asset pairs.'
+if (!(Select-String -LiteralPath "$run/verify.log" -SimpleMatch 'healthy, 2 files checked' -Quiet)) {
+    throw 'Expected exactly one cooked asset pair.'
 }
 $listing = Get-Content "$run/list.log" -Raw
-if (!$listing.Contains('Mount point ../../../FSD/Content/')) { throw 'Incorrect mount point.' }
+if (!$listing.Contains('Mount point ../../../FSD/Content/BetterShieldLink/')) { throw 'Incorrect mount point.' }
 foreach ($asset in $owned) {
     foreach ($ext in '.uasset','.uexp') {
-        if (!$listing.Contains('"BetterShieldLink/' + $asset + $ext + '"')) { throw "Missing $asset$ext" }
+        if (!$listing.Contains('"' + $asset + $ext + '"')) { throw "Missing $asset$ext" }
     }
 }
 $output = Join-Path $dist 'BetterShieldLink_P.pak'
 Copy-Item -LiteralPath $pak -Destination $output -Force
 Get-FileHash -LiteralPath $output -Algorithm SHA256
 
-$zip = Join-Path $dist 'BetterShieldLink-1.0.0.zip'
+$zip = Join-Path $dist 'BetterShieldLink-1.1.0.zip'
 Compress-Archive -LiteralPath $output -DestinationPath $zip -Force
 Get-FileHash -LiteralPath $zip -Algorithm SHA256

@@ -16,9 +16,50 @@ public:
 };
 
 UCLASS(BlueprintType)
+class UPawnStat : public UObject
+{
+    GENERATED_BODY()
+};
+
+UCLASS(BlueprintType)
+class UUsableComponentBase : public UActorComponent
+{
+    GENERATED_BODY()
+};
+
+UCLASS(BlueprintType)
+class UShieldBoostUsable : public UUsableComponentBase
+{
+    GENERATED_BODY()
+};
+
+UENUM(BlueprintType)
+enum class ECustomUsableType : uint8 { ClearOnFrameEnd, ClearOnUseReleased, ClearManually };
+
+UCLASS(BlueprintType)
+class UCharacterUseComponent : public UActorComponent
+{
+    GENERATED_BODY()
+public:
+    UFUNCTION(BlueprintPure)
+    UUsableComponentBase* GetHoveringUsable() const { return nullptr; }
+    UFUNCTION(BlueprintPure)
+    bool GetIsUsing() { return false; }
+    UFUNCTION(BlueprintCallable)
+    void RemoveCustomUsableComponent(UUsableComponentBase* Usable) {}
+    UFUNCTION(BlueprintCallable)
+    void AddCustomUsableComponent(UUsableComponentBase* Usable, ECustomUsableType eType) {}
+};
+
+UCLASS(BlueprintType)
 class UShieldLinkComponent : public UActorComponent
 {
     GENERATED_BODY()
+public:
+    UPROPERTY(BlueprintReadWrite)
+    UPawnStat* LongRangeAimRadiusStat;
+    UPROPERTY(BlueprintReadWrite)
+    float LongRangeAimRadius;
 };
 
 UCLASS(BlueprintType)
